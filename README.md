@@ -75,4 +75,4 @@ npm run dev
 
 **DepreSense is a research and educational project.** It is not intended to replace professional clinical diagnosis, psychiatric evaluation, or medical advice.
 
-*Developed by students at Taylor’s University — School of Computer Science.*
+*Developed as a Final Year Project at Taylor’s University — School of Computer Science.*
