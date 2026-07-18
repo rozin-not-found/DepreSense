@@ -380,7 +380,6 @@ export interface AdminLogsResponse {
 export interface AdminSettings {
     session_timeout: number;
     maintenance_mode: boolean;
-    auto_approve: boolean;
     email_notifications: boolean;
 }
 

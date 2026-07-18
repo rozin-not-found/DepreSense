@@ -19,7 +19,7 @@ const Register = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  
+
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -29,12 +29,12 @@ const Register = () => {
     password: "",
     confirmPassword: "",
   });
-  
+
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
-    
+
     if (!formData.firstName.trim()) newErrors.firstName = "First name is required";
     if (!formData.lastName.trim()) newErrors.lastName = "Last name is required";
     if (!formData.email.trim()) {
@@ -52,7 +52,7 @@ const Register = () => {
     if (formData.password !== formData.confirmPassword) {
       newErrors.confirmPassword = "Passwords do not match";
     }
-    
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -67,14 +67,14 @@ const Register = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!validateForm()) return;
-    
+
     setIsLoading(true);
-    
+
     // Simulate API call
     await new Promise((resolve) => setTimeout(resolve, 2000));
-    
+
     setIsLoading(false);
     setShowSuccess(true);
   };
@@ -103,9 +103,9 @@ const Register = () => {
           </div>
 
           <div className="mb-6">
-            <h2 className="text-2xl font-bold text-foreground">Request Access</h2>
+            <h2 className="text-2xl font-bold text-foreground">Register as Clinician</h2>
             <p className="text-muted-foreground">
-              Fill in your details to request clinician access
+              Fill in your details to register
             </p>
           </div>
 
@@ -249,7 +249,7 @@ const Register = () => {
                   Submitting Request...
                 </>
               ) : (
-                "Submit Request"
+                "Sign Up"
               )}
             </Button>
           </form>

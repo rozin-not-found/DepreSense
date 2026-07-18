@@ -142,6 +142,8 @@ const MDDResults = () => {
           patientId,
           patientName: currentPatientName || "",
           mddResult: mddLabel,
+          prediction,
+          fileName,
         });
       }
     }

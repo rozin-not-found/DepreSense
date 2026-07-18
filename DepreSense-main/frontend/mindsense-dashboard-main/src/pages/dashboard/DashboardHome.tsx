@@ -54,7 +54,10 @@ const DashboardHome = () => {
         {/* GET STARTED BUTTON */}
         <Button
           size="lg"
-          className="rounded-full px-14 py-7 text-xl font-bold shadow-lg hover:shadow-xl transition-shadow"
+          className="rounded-full px-14 py-7 text-xl font-bold shadow-lg hover:shadow-xl transition-shadow text-white"
+          style={{ backgroundColor: "#13265c" }}
+          onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "#0e1d47")}
+          onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "#13265c")}
           onClick={() => navigate("/dashboard/mdd-detection")}
         >
           Get Started

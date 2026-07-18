@@ -207,7 +207,7 @@ const Login = () => {
                 to="/register"
                 className="text-primary hover:underline"
               >
-                Request Access
+                Register as Clinician
               </Link>
             )}
           </div>

@@ -30,6 +30,10 @@ export interface PatientSessionRecord {
   bdiScore: number | null;
   bdiSeverity: string | null;
   mddResult: string | null;
+  /** Full prediction response stored for report generation from Patient History */
+  prediction?: PredictionResponse | null;
+  /** EEG file name used during MDD analysis */
+  fileName?: string | null;
 }
 
 interface SessionContextType {
@@ -61,6 +65,8 @@ interface SessionContextType {
     patientId: string;
     patientName: string;
     mddResult: string;
+    prediction?: PredictionResponse | null;
+    fileName?: string | null;
   }) => void;
 }
 
@@ -235,7 +241,7 @@ export const SessionProvider = ({ children }: { children: ReactNode }) => {
    * Creates a new session record or updates an existing one for the same patient + date.
    */
   const addMddSession = useCallback(
-    (data: { patientId: string; patientName: string; mddResult: string }) => {
+    (data: { patientId: string; patientName: string; mddResult: string; prediction?: PredictionResponse | null; fileName?: string | null }) => {
       const { date, time } = getCurrentDateTime();
 
       setPatientSessions((prev) => {
@@ -249,6 +255,8 @@ export const SessionProvider = ({ children }: { children: ReactNode }) => {
             patientName: data.patientName,
             sessionTime: time,
             mddResult: data.mddResult,
+            prediction: data.prediction ?? existing[idx].prediction ?? null,
+            fileName: data.fileName ?? existing[idx].fileName ?? null,
           };
           return existing;
         }
@@ -262,6 +270,8 @@ export const SessionProvider = ({ children }: { children: ReactNode }) => {
           bdiScore: null,
           bdiSeverity: null,
           mddResult: data.mddResult,
+          prediction: data.prediction ?? null,
+          fileName: data.fileName ?? null,
         };
         return [...existing, newRecord];
       });

@@ -52,7 +52,7 @@ class UserRecord(BaseModel):
     email: str = Field(..., description="Email address")
     role: str = Field(..., description="Role")
     phone: Optional[str] = Field(None, description="Phone number")
-    last_active: str = Field(..., description="Last active timestamp or 'Never Logged In'")
+    last_active: str = Field(..., description="Last active timestamp")
     status: str = Field(..., description="Active or Removed")
 
 
@@ -87,7 +87,6 @@ class AdminSettingsModel(BaseModel):
     """Admin panel settings."""
     session_timeout: int = Field(30, description="Session timeout in minutes")
     maintenance_mode: bool = Field(False, description="Whether maintenance mode is enabled")
-    auto_approve: bool = Field(False, description="Auto-approve clinician registrations")
     email_notifications: bool = Field(True, description="Email notifications enabled")
 
 

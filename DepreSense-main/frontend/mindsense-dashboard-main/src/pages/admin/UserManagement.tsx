@@ -48,6 +48,23 @@ import {
   type ApiError,
 } from "@/lib/api";
 
+/**
+ * Format a timestamp string to "MMM DD, YYYY • HH:mm"
+ * e.g. "Mar 12, 2026 • 19:42"
+ */
+function formatLastActive(raw: string): string {
+  if (!raw || raw === "-") return raw;
+  const d = new Date(raw);
+  if (isNaN(d.getTime())) return raw;
+  const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const mon = months[d.getMonth()];
+  const day = String(d.getDate()).padStart(2, "0");
+  const year = d.getFullYear();
+  const hours = String(d.getHours()).padStart(2, "0");
+  const mins = String(d.getMinutes()).padStart(2, "0");
+  return `${mon} ${day}, ${year} • ${hours}:${mins}`;
+}
+
 interface EditingUser {
   id: string;
   full_name: string;
@@ -275,7 +292,7 @@ const UserManagement = () => {
                       <TableRow key={user.id}>
                         <TableCell>{user.full_name}</TableCell>
                         <TableCell>{user.role}</TableCell>
-                        <TableCell>{user.last_active}</TableCell>
+                        <TableCell>{formatLastActive(user.last_active)}</TableCell>
                         <TableCell className="text-right">
                           <Button
                             variant="ghost"
@@ -345,7 +362,7 @@ const UserManagement = () => {
                       <TableRow key={user.id}>
                         <TableCell>{user.full_name}</TableCell>
                         <TableCell>{user.role}</TableCell>
-                        <TableCell>{user.last_active}</TableCell>
+                        <TableCell>{formatLastActive(user.last_active)}</TableCell>
                         <TableCell>
                           <span className="inline-flex items-center gap-1 rounded-full bg-success/20 px-2 py-1 text-xs font-medium text-success">
                             <CheckCircle className="h-3 w-3" />

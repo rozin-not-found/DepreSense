@@ -23,16 +23,21 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { History, Search, Eye, ChevronLeft, ChevronRight } from "lucide-react";
+import { History, Search, Eye, ChevronLeft, ChevronRight, Download } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useSession, type PatientSessionRecord } from "@/contexts/SessionContext";
+import { useAuth } from "@/contexts/AuthContext";
+import { generateReport } from "@/utils/generateReport";
+import SHAPVisualization from "@/components/SHAPVisualization";
 
 const PatientHistory = () => {
   const { patientSessions } = useSession();
+  const { userName } = useAuth();
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("date-desc");
   const [selectedPatient, setSelectedPatient] = useState<PatientSessionRecord | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
+  const [isGeneratingReport, setIsGeneratingReport] = useState(false);
   const itemsPerPage = 5;
 
   // Filter and sort patients
@@ -323,15 +328,91 @@ const PatientHistory = () => {
                 </div>
               </div>
 
-              <div className="flex justify-end">
-                <Button variant="outline" onClick={() => setSelectedPatient(null)}>
-                  Close
-                </Button>
+              <div className="flex justify-between">
+                {selectedPatient.mddResult !== null && (
+                  <Button
+                    variant="outline"
+                    onClick={async () => {
+                      setIsGeneratingReport(true);
+                      try {
+                        const prediction = selectedPatient.prediction ?? null;
+                        const riskLevel = prediction?.result?.risk_level
+                          || (selectedPatient.mddResult?.includes("High") ? "high"
+                            : selectedPatient.mddResult?.includes("Medium") ? "medium" : "low");
+                        const isHighRisk = riskLevel === "high";
+                        const depressionProbability = prediction?.result?.depression_probability ?? 0;
+                        const confidence = prediction?.result?.confidence ?? 0;
+
+                        const getSeverityInterpretation = (severity: string, score: number) => {
+                          switch (severity) {
+                            case "Minimal":
+                              return `The patient's BDI-II score of ${score} indicates minimal depressive symptoms. The score falls within the normal range (0-13), suggesting no significant depressive concerns at this time.`;
+                            case "Mild":
+                              return `The patient's BDI-II score of ${score} indicates mild depressive symptoms (14-19 range). Monitoring is recommended and follow-up assessment may be beneficial.`;
+                            case "Moderate":
+                              return `The patient's BDI-II score of ${score} indicates moderate depressive symptoms (20-28 range). Clinical intervention and further evaluation are recommended.`;
+                            case "Severe":
+                              return `The patient's BDI-II score of ${score} indicates severe depressive symptoms (29+ range). Immediate clinical attention and comprehensive treatment planning are strongly recommended.`;
+                            default:
+                              return "";
+                          }
+                        };
+
+                        await generateReport({
+                          clinicianName: userName || "Clinician",
+                          dateOfAnalysis: selectedPatient.sessionDate,
+                          timeOfAnalysis: selectedPatient.sessionTime,
+                          patientId: selectedPatient.patientId,
+                          patientName: selectedPatient.patientName || "",
+                          fileName: selectedPatient.fileName || "EEG_Sample.edf",
+                          bdi: selectedPatient.bdiScore !== null && selectedPatient.bdiSeverity !== null
+                            ? {
+                              completed: true,
+                              score: selectedPatient.bdiScore,
+                              severity: selectedPatient.bdiSeverity,
+                              interpretation: getSeverityInterpretation(selectedPatient.bdiSeverity, selectedPatient.bdiScore),
+                            }
+                            : { completed: false },
+                          mdd: {
+                            isHighLikelihood: isHighRisk,
+                            depressionProbability,
+                            riskLevel,
+                            confidence,
+                          },
+                          shapElementId: "history-shap-chart",
+                        });
+                      } catch (err) {
+                        console.error("Report generation from Patient History failed:", err);
+                      } finally {
+                        setIsGeneratingReport(false);
+                      }
+                    }}
+                    disabled={isGeneratingReport}
+                  >
+                    <Download className="mr-2 h-4 w-4" />
+                    {isGeneratingReport ? "Generating..." : "Download Report"}
+                  </Button>
+                )}
+                <div className={selectedPatient.mddResult === null ? "ml-auto" : ""}>
+                  <Button variant="outline" onClick={() => setSelectedPatient(null)}>
+                    Close
+                  </Button>
+                </div>
               </div>
             </div>
           )}
         </DialogContent>
       </Dialog>
+
+      {/* Hidden SHAP chart for PDF capture from Patient History */}
+      {selectedPatient?.prediction?.explanation && (
+        <div
+          id="history-shap-chart"
+          style={{ position: "absolute", left: "-9999px", top: 0, width: "800px" }}
+        >
+          <SHAPVisualization explanation={selectedPatient.prediction.explanation} />
+        </div>
+      )}
     </div>
   );
 };

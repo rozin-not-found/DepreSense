@@ -328,13 +328,21 @@ async def list_users(
         users = []
         for doc in docs:
             data = doc.to_dict()
+            # Resolve last_active: prefer last_active, then last_login, then created_at
+            last_active_val = data.get("last_active") or data.get("last_login")
+            if not last_active_val or last_active_val == "Never Logged In":
+                created = data.get("created_at")
+                if created and hasattr(created, "strftime"):
+                    last_active_val = created.strftime("%Y-%m-%d %H:%M:%S")
+                else:
+                    last_active_val = _format_ts()
             users.append(UserRecord(
                 id=doc.id,
                 full_name=data.get("full_name", ""),
                 email=data.get("email", ""),
                 role=data.get("role", "Clinician"),
                 phone=data.get("phone"),
-                last_active=data.get("last_active", "Never Logged In"),
+                last_active=last_active_val,
                 status=data.get("status", "Active"),
             ))
         return UserListResponse(users=users)
@@ -391,14 +399,16 @@ async def add_user(
 
     try:
         user_id = str(uuid.uuid4())[:8].upper()
+        now = _now()
+        created_ts = _format_ts(now)
         user_data = {
             "full_name": body.full_name,
             "email": body.email,
             "role": body.role,
             "phone": body.phone or "",
-            "last_active": "Never Logged In",
+            "last_active": created_ts,
             "status": "Active",
-            "created_at": _now(),
+            "created_at": now,
         }
         db_client.collection(_USERS_COLLECTION).document(user_id).set(user_data)
 
@@ -473,13 +483,22 @@ async def edit_user(
             f"{current_data.get('full_name', user_id)} updated: {list(updates.keys())}",
         )
 
+        # Resolve last_active: prefer last_active, then last_login, then created_at
+        la = current_data.get("last_active") or current_data.get("last_login")
+        if not la or la == "Never Logged In":
+            created = current_data.get("created_at")
+            if created and hasattr(created, "strftime"):
+                la = created.strftime("%Y-%m-%d %H:%M:%S")
+            else:
+                la = _format_ts()
+
         return UserRecord(
             id=user_id,
             full_name=current_data.get("full_name", ""),
             email=current_data.get("email", ""),
             role=current_data.get("role", "Clinician"),
             phone=current_data.get("phone"),
-            last_active=current_data.get("last_active", "Never Logged In"),
+            last_active=la,
             status=current_data.get("status", "Active"),
         )
 
@@ -677,7 +696,6 @@ def _get_settings() -> dict:
     defaults = {
         "session_timeout": 30,
         "maintenance_mode": False,
-        "auto_approve": False,
         "email_notifications": True,
     }
     if db_client is None:
@@ -694,7 +712,6 @@ def _get_settings() -> dict:
             return {
                 "session_timeout": data.get("session_timeout", 30),
                 "maintenance_mode": data.get("maintenance_mode", False),
-                "auto_approve": data.get("auto_approve", False),
                 "email_notifications": data.get("email_notifications", True),
             }
     except Exception as exc:
@@ -731,7 +748,6 @@ async def update_admin_settings(
         settings_data = {
             "session_timeout": body.session_timeout,
             "maintenance_mode": body.maintenance_mode,
-            "auto_approve": body.auto_approve,
             "email_notifications": body.email_notifications,
             "updated_at": _now(),
         }
@@ -743,7 +759,7 @@ async def update_admin_settings(
         _record_log(
             "info", "Admin", "Settings updated",
             f"Admin settings updated: timeout={body.session_timeout}min, "
-            f"maintenance={body.maintenance_mode}, auto_approve={body.auto_approve}",
+            f"maintenance={body.maintenance_mode}",
         )
 
         return AdminSettingsResponse(

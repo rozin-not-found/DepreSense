@@ -486,14 +486,6 @@ const Settings = () => {
               </div>
             </div>
           )}
-
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="font-medium">Two-Factor Authentication</p>
-              <p className="text-sm text-muted-foreground">Add an extra layer of security</p>
-            </div>
-            <Button variant="outline">Enable</Button>
-          </div>
         </CardContent>
       </Card>
     </div>

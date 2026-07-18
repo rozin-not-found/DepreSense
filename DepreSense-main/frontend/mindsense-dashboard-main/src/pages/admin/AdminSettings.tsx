@@ -4,14 +4,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Settings as SettingsIcon, Server, Shield, Bell, Loader2 } from "lucide-react";
+import { Settings as SettingsIcon, Server, Bell, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { getAdminSettings, updateAdminSettings, type AdminSettings as AdminSettingsType, type ApiError } from "@/lib/api";
 
 const AdminSettings = () => {
   const { toast } = useToast();
   const [settings, setSettings] = useState<AdminSettingsType>({
-    auto_approve: false,
     email_notifications: true,
     maintenance_mode: false,
     session_timeout: 30,
@@ -116,31 +115,6 @@ const AdminSettings = () => {
         </CardContent>
       </Card>
 
-      {/* User Management Settings */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Shield className="h-5 w-5 text-primary" />
-            User Management
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="font-medium">Auto-approve Clinician Requests</p>
-              <p className="text-sm text-muted-foreground">
-                Automatically approve new clinician registration requests
-              </p>
-            </div>
-            <Switch
-              checked={settings.auto_approve}
-              onCheckedChange={(checked) =>
-                setSettings({ ...settings, auto_approve: checked })
-              }
-            />
-          </div>
-        </CardContent>
-      </Card>
 
       {/* Notification Settings */}
       <Card>

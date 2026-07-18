@@ -1,0 +1,27 @@
+# Virtual environments
+.venv_new/
+.venv/
+
+# Environment files
+.env
+.env.*
+*.env
+
+# Logs
+*.log
+backend_log.txt
+
+# Artifacts/Outputs
+FINAL_TEST_REPORT.md
+*.txt
+!requirements.txt
+
+# Large files
+*.edf
+*.keras
+*.npy
+*.h5
+*.pkl
+
+# IDE
+.vscode/
